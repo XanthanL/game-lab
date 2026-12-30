@@ -1,4 +1,4 @@
-// cursed-house 行为回归探针：17 项断言（五章通关 / 提示-交互一致性 / 结算链 / 触屏信息层次）
+// cursed-house 行为回归探针：27 项断言（五章通关 / 提示-交互一致性 / 结算链 / 触屏信息层次 / 道具体积化）
 // 用法: node tools/probe-cursed-house.cjs
 // 依赖: puppeteer-core（本机装在 ~/.workbuddy/verify/node_modules，脚本会自动找）+ 本机 Chrome / Edge
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
@@ -220,6 +220,33 @@ const URL = `http://127.0.0.1:${PORT}/cursed-house/index.html`;
     }
     O.gate = [4,5].map(LL => volByLvl[LL].filter(v => v.k === 'box' && v.y0 > 1.0 && v.hw > 1.0).length);
 
+    // --- 道具体积化：无贴片精灵；球体/预剔除/动态组随进度显隐 ---
+    const kinds = new Set(); let sphN = 0; const sphBy = [0,0,0,0,0,0];
+    for (const LL of [0,1,2,3,4,5]) for (const v of volByLvl[LL]) { kinds.add(v.k); if (v.k === 'sph') { sphN++; sphBy[LL]++; } }
+    const goneSprites = ['wellImg','ghostImg','treeImg','grannyImg','dollLineImg','trayImg','hayImg','millImg','skeletonImg','fireImg','girlImg','lanternImg','chickImg','basketImg','vegImg','noteImg','jarImg']
+      .filter(n => { try { return eval('typeof ' + n) !== 'undefined'; } catch (e) { return true; } });
+    startChapter(2, true); state = 'playing'; seq = null;
+    player.x = 12.5; player.y = 15.4; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+    const ghostVols = volByLvl[2].filter(v => v.grp === ghostGrp).length;
+    ghost = null; render(1.2);
+    const gOff = renderVL.filter(v => v.grp === ghostGrp).length;
+    ghost = { x: 12.5, y: 13.2, dirX: 0, dirY: -1, state: 'ROAM', speed: 0, path: [], repathT: 0, lostT: 0, searchT: 0, lastSeen: null, stunT: 0 };
+    render(1.2);
+    const gOn = renderVL.filter(v => v.grp === ghostGrp).length;
+    const all2 = volByLvl[2].length, fwdOn = renderVL.length;
+    player.dirX = 0; player.dirY = 1; player.planeX = -0.66; player.planeY = 0;
+    render(1.2);
+    const backOff = renderVL.length;
+    // 神龛供台上的牌位：未放时不在场，安放后三块都立起来
+    startChapter(3, true); state = 'playing'; seq = null; tabsPlaced = 0;
+    player.x = 12.5; player.y = 4.4; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+    const tabGrps = [...new Set(volByLvl[3].filter(v => v.grp && v.grp !== undefined && Math.abs(v.x - 12.5) < 0.4 && Math.abs(v.y - 2.54) < 0.06).map(v => v.grp))];
+    render(1.2);
+    const tabOff = tabGrps.filter(g => renderVL.some(v => v.grp === g)).length;
+    tabsPlaced = 3; render(1.2);
+    const tabOn = tabGrps.filter(g => renderVL.some(v => v.grp === g)).length;
+    O.props = { kinds: [...kinds].sort().join(','), sphN, sphBy, goneSprites, ghostVols, gOff, gOn, all2, fwdOn, backOff, tabGrps: tabGrps.length, tabOff, tabOn };
+
     // --- 渲染耗时（软件渲染，取中位）---
     for (const ch of [0, 1, 2, 3, 4]) {
       startChapter(ch, true); state = 'playing'; seq = null;
@@ -247,6 +274,11 @@ const URL = `http://127.0.0.1:${PORT}/cursed-house/index.html`;
   add('第〇章民居为体积房(墙+双坡顶)', game.ch0.vol.houses >= 10 && game.ch0.vol.roofs >= 10, JSON.stringify(game.ch0.vol));
   add('室内四章有各自天花板材质与体积陈设', [0,1,2,3].every(LL => game.rooms[LL].range > 25 && game.rooms[LL].boxes >= 4), JSON.stringify(game.rooms));
   add('第〇/终章村口牌坊为可穿行的高架横梁', game.gate.every(n => n >= 1), JSON.stringify(game.gate));
+  const pr = game.props;
+  add('场景道具全部为体积图元（box/cyl/pyr/sph），无贴片精灵残留', pr.kinds === 'box,cyl,pyr,sph' && pr.goneSprites.length === 0
+    && pr.sphN >= 20 && pr.sphBy[4] >= 8 && pr.sphBy[3] >= 4, JSON.stringify(pr));
+  add('怨灵/井女体积组随存在显隐 + 视锥预剔除生效', pr.ghostVols >= 10 && pr.gOff === 0 && pr.gOn >= 10 && pr.backOff < pr.fwdOn && pr.fwdOn < pr.all2, JSON.stringify(pr));
+  add('神龛供台牌位随安放进度显隐（0/3 空 → 3/3 立起三块）', pr.tabGrps === 3 && pr.tabOff === 0 && pr.tabOn === 3, JSON.stringify({ grps: pr.tabGrps, off: pr.tabOff, on: pr.tabOn }));
   add('ch4 通关路径(3祭品+沉桶)', p.ch4.offerSunk === 3 && p.ch4.bucketSpawned && p.ch4.win, JSON.stringify(p.ch4));
   const bad = game.drift.filter(d => d.verdict !== 'ok');
   add('提示/交互一致性 ' + game.drift.length + ' 点位', bad.length === 0, bad.length ? JSON.stringify(bad) : 'all ok');
