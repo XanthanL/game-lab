@@ -28,6 +28,7 @@ same one-line brief.
 | **Vampire 2D** | Top-down auto-attacking survival: 5 weapons, 6 passives, choose-one-on-level-up, bosses from 180 s and a Blood Frenzy event, 220 enemies on screen. A 45 KB single file; keyboard + mouse. | [`/Vampire-2D/`](https://xanthanl.github.io/game-lab/Vampire-2D/) |
 | **奇点旅途**<br>*Singularity Voyage* | Inertia-drift space bullet-hell: 5 hulls across 12 legs, 29 modules with gold-tier breakthroughs, each upgrade bolts a visible part onto the ship, then an endless abyss. Landscape phones, bilingual. | [`/singularity-voyage/`](https://xanthanl.github.io/game-lab/singularity-voyage/) |
 | **强渡宇宙**<br>*Forcing Cosmos* | Pixel deckbuilder: Mars to a deep-space singularity, 3 acts, 18 enemy types, 4 endings. | [`/forcing-cosmos/`](https://xanthanl.github.io/game-lab/forcing-cosmos/) |
+| **死库存**<br>*Dead Stock* | 4-player co-op (or solo) extraction horror: loot a procedurally generated derelict warehouse in 150 s, dodge three monster types that grow faster as the shift drags on, then hold the lever and make it back to the freight lift as it enrages. Players downed become echoes that phase through walls — shove teammates, rattle noise to bait monsters, or ping every monster for the survivors. Lobby shop with permanent team-wide upgrades, night quotas, 15% overtime bonus, 50% resale. Shared deterministic sim runs in the browser (solo) or on a zero-dependency Node WebSocket server (`node dead-stock/server.js`, 4-digit room codes, 30 Hz authoritative ticks); Canvas 2D with fog-of-war torchlight, procedural WebAudio. | [`/dead-stock/`](https://xanthanl.github.io/game-lab/dead-stock/) |
 
 ## Watch
 
@@ -70,6 +71,7 @@ game-lab/
 ├── PVZ/                  canvas tower defense              (static)
 ├── microsoft-vs-code/    meme parody tower defense         (static)
 ├── Vampire-2D/           single-file survivor              (static)
+├── dead-stock/           4-player co-op extraction horror  (static + optional ws server)
 ├── singularity-voyage/   bullet-hell roguelite             (static)
 ├── forcing-cosmos/       pixel deckbuilder                  (static)
 ├── singularity-echo/   asteroid survival, vendored FX    (static)

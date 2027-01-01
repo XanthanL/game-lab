@@ -26,6 +26,7 @@
 | **Vampire 2D** | 顶视角自动攻击生存：5 种武器 6 种被动，升级三选一，180 秒起遭遇 Boss 并有鲜血狂潮事件，同屏 220 只。45KB 单文件，键鼠。 | [`/Vampire-2D/`](https://xanthanl.github.io/game-lab/Vampire-2D/) |
 | **奇点旅途**<br>*Singularity Voyage* | 惯性漂移的太空弹幕 roguelike：5 艘船体、十二段航程、29 种模块满级镀金质变，每次升级都会往飞船上挂一件看得见的配件，通关后转入无尽深渊。手机横屏可玩，中英双语。 | [`/singularity-voyage/`](https://xanthanl.github.io/game-lab/singularity-voyage/) |
 | **强渡宇宙**<br>*Forcing Cosmos* | 像素卡牌构筑：从火星一路杀到深空奇点，三幕 18 种敌人，四种结局。 | [`/forcing-cosmos/`](https://xanthanl.github.io/game-lab/forcing-cosmos/) |
+| **死库存**<br>*Dead Stock* | 4 人联机（或单机）搜刮撤离恐怖：150 秒内在随机生成的废弃三号仓搬货、躲三种随时间变快的怪物，拉下撤离闸后赶回货梯，撤离阶段怪物狂暴。倒下的人变成残响，穿墙移动——能推搡队友、敲出声响引怪、给活人报点。值班舱商店全队生效永久升级，夜班指标、达标 15% 加班费、装备五折回收。确定性模拟层浏览器 / Node 共用；联机跑零依赖 WebSocket 服务端（`node dead-stock/server.js`，4 位房间码，30Hz 权威 tick）。Canvas 2D 雾中手电光锥 + 程序化 WebAudio。 | [`/dead-stock/`](https://xanthanl.github.io/game-lab/dead-stock/) |
 
 ## 实验
 
@@ -67,6 +68,7 @@ game-lab/
 ├── PVZ/                  canvas 塔防                (static)
 ├── microsoft-vs-code/    梗图恶搞塔防               (static)
 ├── Vampire-2D/           单文件生存                 (static)
+├── dead-stock/           4 人联机搜刮撤离恐怖       (static + 可选 ws 服务端)
 ├── singularity-echo/   星域 roguelike 弹幕射击，vendored 特效 (static)
 ├── europa/               1444 大战略                (static)
 ├── persona/              11 部像素舞台剧 + 子索引    (static)

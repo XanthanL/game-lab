@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>死库存 · DEAD STOCK</title>
+<meta name="description" content="死库存 DEAD STOCK：4 人联机搜刮撤离派对恐怖游戏原型。进废弃仓储搜货、躲怪物、拉闸撤离、分账买装备；倒下的人变成残响，可以推队友、敲出声响、给活人报点。">
+<meta name="theme-color" content="#070a0b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GAME LAB">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="死库存 · DEAD STOCK">
+<meta property="og:description" content="4 人搜刮撤离派对恐怖游戏：把卖不掉的货，从卖不掉的仓库里搬出来。">
+<meta property="og:image" content="https://xanthanl.github.io/game-lab/dead-stock/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:url" content="https://xanthanl.github.io/game-lab/dead-stock/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<canvas id="game" aria-label="游戏画面"></canvas>
+
+<!-- ============ 标题 ============ -->
+<section id="ov-title" class="ov">
+  <div class="hazard"></div>
+  <div class="title-inner">
+    <div class="co-line"><span class="tagbox">内部外包</span> 恒昌资产处置有限公司 · 夜班清收</div>
+    <h1 class="logo">
+      <span class="logo-zh">死库存</span>
+      <span class="logo-en">DEAD STOCK</span>
+    </h1>
+    <p class="tagline">把卖不掉的货，从卖不掉的仓库里搬出来。</p>
+
+    <div class="panel title-panel">
+      <label class="fld">
+        <span class="fld-label">工号 / 称呼</span>
+        <input id="in-name" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="夜班工 07">
+      </label>
+      <div class="btnrow">
+        <button id="btn-solo" class="btn primary" type="button">单人下仓</button>
+        <button id="btn-create" class="btn" type="button">创建联机房间</button>
+      </div>
+      <div class="joinrow">
+        <input id="in-room" type="text" maxlength="4" autocomplete="off" spellcheck="false" placeholder="房间码">
+        <button id="btn-join" class="btn" type="button">加入联机</button>
+      </div>
+      <details class="srv">
+        <summary>联机服务器地址</summary>
+        <input id="in-srv" type="text" autocomplete="off" spellcheck="false" placeholder="ws://localhost:8787">
+        <p class="hint">联机由一位队友在电脑上运行 <code>node dead-stock/server.js</code>，然后用终端里给出的地址打开本页（本机或局域网）。单机不需要服务器。</p>
+      </details>
+      <div id="title-msg" class="msg" role="status"></div>
+    </div>
+
+    <ol class="how">
+      <li><b>01 搜刮</b><span>进仓找货，<kbd>E</kbd> 拾取，背回卸货区自动入库。卸货区是安全区，怪物不进。</span></li>
+      <li><b>02 撤离</b><span>拉下撤离闸，<em>28 秒</em>后货梯发车；站在货梯上才算走成，没赶上的留成残响。</span></li>
+      <li><b>03 分账</b><span>达标拿 15% 加班费，公款买装备；没达标，下一班多刷怪物。</span></li>
+    </ol>
+
+    <div class="keys">
+      <span><kbd>WASD</kbd> 移动</span>
+      <span><kbd>鼠标</kbd> 朝向</span>
+      <span><kbd>Shift</kbd> 跑</span>
+      <span><kbd>E</kbd> 拾取 / 按住拉闸</span>
+      <span><kbd>Q</kbd> 丢下</span>
+      <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 装备</span>
+      <span><kbd>左键</kbd> 主技能</span>
+      <span><kbd>Esc</kbd> 说明</span>
+    </div>
+    <p class="fineprint">键鼠操作 · 桌面浏览器 · 最多 4 人一房 · 单机在线上直接可玩</p>
+  </div>
+  <div class="hazard"></div>
+</section>
+
+<!-- ============ 值班舱（大厅 / 商店） ============ -->
+<section id="ov-lobby" class="ov">
+  <div class="lobby-inner">
+    <header class="lb-head">
+      <div class="lb-h-left">
+        <div class="eyebrow">值班舱 · 三号仓</div>
+        <h2 class="lb-night">第 <em id="lb-night">1</em> 夜</h2>
+      </div>
+      <div class="lb-h-mid" id="lb-roomwrap">
+        <span class="eyebrow">房间码</span>
+        <code id="lb-room">单机</code>
+      </div>
+      <div class="lb-h-right">
+        <span class="eyebrow">公款余额</span>
+        <div class="lb-bank">¥<span id="lb-bank">40</span></div>
+      </div>
+    </header>
+
+    <div class="lb-grid">
+      <aside class="lb-side">
+        <h3>当班名单 <small id="lb-count">1 / 4</small></h3>
+        <ul id="lb-crew" class="crew"></ul>
+        <div class="brief">
+          <div class="brief-row"><span>本班指标</span><b id="lb-quota">¥0</b></div>
+          <div class="brief-row"><span>搜刮时限</span><b>02:30</b></div>
+          <div class="brief-row"><span>怪物编成</span><b id="lb-threat">—</b></div>
+          <p class="brief-note" id="lb-brief-note">卸货区是安全区：怪物不进、也听不见。倒下的队友会变成残响——能帮你们报点，也能推你们一把。</p>
+        </div>
+      </aside>
+
+      <main class="lb-shop">
+        <div class="shop-head">
+          <h3>装备采购 <small>全队生效 · 五折回收</small></h3>
+          <span class="shop-tip">花的都是公款</span>
+        </div>
+        <div id="lb-shop" class="shop-grid"></div>
+      </main>
+    </div>
+
+    <footer class="lb-foot">
+      <div id="lb-hint" class="lb-hint">正在读取值班记录…</div>
+      <div class="btnrow">
+        <button id="btn-reset" class="btn tiny ghost" type="button">重置值班记录</button>
+        <button id="btn-ready" class="btn" type="button">准备</button>
+        <button id="btn-start" class="btn primary" type="button">下仓</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ============ 结算单 ============ -->
+<section id="ov-result" class="ov">
+  <div class="receipt-wrap">
+    <div class="receipt" id="res-sheet">
+      <div class="r-head">
+        <div class="r-co">恒昌资产处置有限公司</div>
+        <div class="r-title">夜班清收结算单</div>
+        <div class="r-meta" id="res-meta">三号仓 · 第 1 夜</div>
+      </div>
+      <div class="r-sep"></div>
+      <div class="r-cols"><span>当班人员</span><span>入库</span><span>去向</span></div>
+      <div id="res-rows" class="r-rows"></div>
+      <div class="r-sep"></div>
+      <div class="r-sum">
+        <div><span>收货合计</span><b id="res-haul">¥0</b></div>
+        <div><span>本班指标</span><b id="res-quota">¥0</b></div>
+        <div><span>加班费（15%）</span><b id="res-bonus">¥0</b></div>
+        <div class="r-total"><span>公款结余</span><b id="res-bank">¥0</b></div>
+      </div>
+      <div id="res-stamp" class="stamp">达标</div>
+      <div class="r-foot" id="res-foot"></div>
+    </div>
+    <div class="res-actions">
+      <div id="res-wait" class="res-wait"></div>
+      <button id="btn-continue" class="btn primary" type="button">返回值班舱</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 说明 ============ -->
+<div id="ov-help" class="ov">
+  <div class="panel help-panel">
+    <div class="help-head">
+      <h2>夜班须知</h2>
+      <span class="tagbox">三号仓 · 内部</span>
+    </div>
+    <div class="help-grid">
+      <div>
+        <h4>活人（清收员）</h4>
+        <ul>
+          <li><kbd>WASD</kbd> 移动，<kbd>Shift</kbd> 跑（脚步声大，会引怪）</li>
+          <li><kbd>鼠标</kbd> 朝向，<kbd>左键</kbd> / <kbd>1</kbd> 主技能（铁撬）</li>
+          <li><kbd>E</kbd> 拾取最近的货 / 在撤离闸旁按住拉闸</li>
+          <li><kbd>Q</kbd> 丢下背包最后一格；倒地会把整包货撒在原地</li>
+          <li><kbd>2</kbd> 诱饵哨（引开怪物），<kbd>3</kbd> 烟幕罐（遮断视线）</li>
+          <li>货背回卸货区立刻入库；超重会变慢（每件 -4.5%）</li>
+        </ul>
+      </div>
+      <div>
+        <h4>残响（倒下之后）</h4>
+        <ul>
+          <li>穿墙自由移动，怪物看不见你，但活人能看见你的幽光</li>
+          <li><kbd>1</kbd> 推搡：把准星附近的活人推向光标方向</li>
+          <li><kbd>2</kbd> 敲击：在准星处敲出声响，把怪物引过去</li>
+          <li><kbd>3</kbd> 报点：把全部怪物的位置标给活人 5 秒</li>
+          <li>帮队友还是坑队友，随你</li>
+        </ul>
+      </div>
+      <div>
+        <h4>怪物</h4>
+        <ul>
+          <li><b>理货员</b>：看得见、听得见，比你走得慢，会沿声音过来查</li>
+          <li><b>挂账者</b>：全盲，只听脚步和声响，追起来比走路快——跑或别动</li>
+          <li><b>尾货吞噬者</b>：又慢又重，一巴掌两颗心</li>
+          <li>卸货区是安全区：怪物不进、不感知里面的声音</li>
+          <li>越拖到后面怪物越快；拉闸撤离后全部狂暴</li>
+        </ul>
+      </div>
+      <div>
+        <h4>经济</h4>
+        <ul>
+          <li>入库的货按当晚单价折算，进公款；达标另有 15% 加班费</li>
+          <li>夜班越深单价越高，但指标涨得更快</li>
+          <li>装备全队生效、永久保留，可五折回收换钱</li>
+          <li>未达标：下一班多刷理货员，最多叠 2 只</li>
+          <li><kbd>M</kbd> 静音 / 开声</li>
+        </ul>
+      </div>
+    </div>
+    <button id="btn-help-close" class="btn" type="button">知道了</button>
+  </div>
+</div>
+
+<!-- ============ 连接中 ============ -->
+<div id="ov-connect" class="ov"><div class="conn"><i></i><span id="conn-text">正在连接…</span></div></div>
+
+<script src="../assets/gl-back.js" data-back="../" data-label="GAME LAB"></script>
+<script type="module" src="js/client/main.js"></script>
+</body>
+</html>

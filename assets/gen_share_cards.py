@@ -468,6 +468,58 @@ def scene_shuyan(size=SZ):
     return K.vignette(im, 0.16, radius=0.94)
 
 
+# ------------------------------------------------------------------ 12. 死库存
+def scene_deadstock(size=SZ):
+    """死库存 —— 夜班仓库的冷黑底 + 盘存单黄 + 封条红。
+    警示条 / 盖章 / 提示点取自标题页真实元素；不画仓库插画，只留地砖网格一点结构。"""
+    im = K.vgrad((size, size), (8, 12, 13), (3, 5, 6))
+    im = K.wash(im, size * 0.5, size * 0.46, size * 0.52, (231, 193, 74), 0.10)
+    im = K.grain(im, 3.4, seed=27)
+    ink = (232, 226, 210)
+    dim = (138, 147, 140)
+    acc = (231, 193, 74)
+    red = (221, 79, 56)
+    crew = [(230, 193, 74), (95, 179, 168), (224, 112, 154), (155, 208, 94)]
+
+    def floor(d):
+        for k in range(1, 8):
+            p = k * size / 8
+            d.line([(p, 150), (p, size - 150)], fill=ink + (9,), width=1)
+            d.line([(96, p), (size - 96, p)], fill=ink + (9,), width=1)
+        # 上下警示条（标题页同样的 -45° 黄黑斜纹）
+        for y0 in (74, size - 104):
+            for c in range(-size - 100, size + 40, 40):
+                d.polygon([(y0 - c - 18, y0), (y0 - c, y0),
+                           (y0 + 30 - c, y0 + 30), (y0 + 12 - c, y0 + 30)],
+                          fill=acc + (215,))
+
+    im = layer(im, floor)
+    im = ink_glow(im, size / 2, 556, "死库存", K.sans(222, 900), 28, (74, 58, 18), 30, 0.5)
+
+    d = ImageDraw.Draw(im)
+    K.tracked(d, size / 2, 318, "恒昌资产处置有限公司 · 夜班清收", K.sans(33, 500), dim, 9)
+    K.tracked(d, size / 2, 556, "死库存", K.sans(222, 900), ink, 28)
+    # 标题下一条盘存单黄线 + 四个工牌色点
+    d.line([(462, 748), (738, 748)], fill=acc + (235,), width=4)
+    K.tracked(d, size / 2, 826, "四人搜刮撤离 · 派对恐怖原型", K.sans(36, 450), dim, 10)
+    for i, c in enumerate(crew):
+        cx = size / 2 - 69 + i * 46
+        d.ellipse([cx - 9, 900, cx + 9, 918], fill=c + (255,))
+
+    # 封条红章（旋转的快递单章，对应标题页「夜班清收」）
+    st = Image.new("RGBA", (430, 200), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(st)
+    sd.rounded_rectangle([14, 14, 416, 186], radius=10, outline=red + (240,), width=9)
+    sd.rounded_rectangle([30, 30, 400, 170], radius=5, outline=red + (170,), width=3)
+    K.tracked(sd, 215, 100, "夜班清收", K.sans(74, 900), red, 8)
+    st = st.rotate(-8, resample=Image.BICUBIC, expand=True)
+    im = im.convert("RGBA")
+    im.alpha_composite(st, (766, 52))
+    im = im.convert("RGB")
+
+    return K.vignette(im, 0.52, radius=0.86)
+
+
 # ------------------------------------------------------------------ 输出
 CARDS = [
     ("assets/og-gamelab.jpg",      scene_site),
@@ -483,6 +535,7 @@ CARDS = [
     ("persona/og.jpg",             scene_persona),
     ("ascii-art/og.jpg",           scene_ascii),
     ("shuyan-travel/og.jpg",       scene_shuyan),
+    ("dead-stock/og.jpg",          scene_deadstock),
 ]
 
 

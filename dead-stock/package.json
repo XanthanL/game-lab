@@ -1,0 +1,13 @@
+{
+  "name": "dead-stock",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "死库存 DEAD STOCK — 4 人搜撤派对恐怖游戏原型（零依赖）",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tools/sim-test.mjs",
+    "test:net": "node tools/net-test.mjs",
+    "balance": "node tools/balance.mjs"
+  }
+}
